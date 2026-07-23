@@ -17,26 +17,30 @@ https://chromewebstore.google.com/detail/shams/diobklpmaacjjnadnffcmhpmjlaleakk
 
 1. Install dependencies:
     ```bash
-    yarn install
+    pnpm install
     ```
 
 1. Build the project:
     ```bash
-    yarn build
+    pnpm build          # Chrome (MV3)
+    pnpm build:firefox  # Firefox (MV2)
     ```
 
 1. Load the extension in your browser:
     - Navigate to `chrome://extensions` in Chrome (or equivalent for your browser).
     - Enable Developer Mode.
-    - Click "Load Unpacked" and select the `dist` directory.
+    - Click "Load Unpacked" and select the `.output/chrome-mv3` directory.
 
 ## Development
 
 To start development with live reloading:
 
 ```bash
-yarn dev
+pnpm dev          # Chrome
+pnpm dev:firefox  # Firefox
 ```
+
+This project is built with [WXT](https://wxt.dev).
 
 ## Contributing
 
