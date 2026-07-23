@@ -1,5 +1,5 @@
 import guessFormat from 'moment-guess';
-import tippy from 'tippy.js';
+import { computePosition, autoPlacement, flip, shift, offset, arrow } from '@floating-ui/dom';
 import { DEFAULTS, loadSettings, onSettingsChanged, formatPersianDate } from '@/settings.js';
 import './style.css';
 
@@ -7,12 +7,16 @@ export default defineContentScript({
     matches: ['<all_urls>'],
     runAt: 'document_end',
     main() {
-        const tooltip = tippy(document.createElement('div'), {
-            content: '',
-            trigger: 'manual',
-            placement: DEFAULTS.placement,
-            theme: 'shams',
-        });
+        // Tooltip is a detached element positioned on demand with Floating UI.
+        // Structure: <div.shams-tooltip><span.shams-content/><div.shams-arrow/></div>
+        const tooltipEl = document.createElement('div');
+        tooltipEl.className = 'shams-tooltip';
+        const contentEl = document.createElement('span');
+        contentEl.className = 'shams-content';
+        const arrowEl = document.createElement('div');
+        arrowEl.className = 'shams-arrow';
+        tooltipEl.append(contentEl, arrowEl);
+        document.body.appendChild(tooltipEl);
 
         // Current settings. Starts at defaults and is updated once storage resolves
         // and whenever the user changes something on the options page.
@@ -24,7 +28,6 @@ export default defineContentScript({
             root.style.setProperty('--shams-fg', s.fgColor);
             root.style.setProperty('--shams-font', s.fontFamily);
             root.style.setProperty('--shams-font-size', s.fontSize + 'px');
-            tooltip.setProps({ placement: s.placement });
         }
 
         loadSettings().then((s) => {
@@ -36,7 +39,7 @@ export default defineContentScript({
             loadSettings().then((s) => {
                 settings = s;
                 applyTheme(settings);
-                tooltip.hide();
+                hideTooltip();
             });
         });
 
@@ -44,6 +47,77 @@ export default defineContentScript({
             if (import.meta.env.DEV) {
                 console.log(...args);
             }
+        }
+
+        // Listeners that dismiss the tooltip while it is visible. Tracked so they
+        // can be torn down again on hide instead of piling up per show.
+        let dismissListeners = [];
+
+        function onOutsidePointerDown(e) {
+            if (!tooltipEl.contains(e.target)) hideTooltip();
+        }
+
+        function addDismissListeners(doc) {
+            removeDismissListeners();
+            const add = (target, type, handler, opts) => {
+                target.addEventListener(type, handler, opts);
+                dismissListeners.push([target, type, handler, opts]);
+            };
+            // Dismiss on a click/tap anywhere outside the tooltip. Capture so we
+            // still see it even if the page stops propagation; cover the iframe
+            // document too when the selection lives inside one.
+            add(document, 'pointerdown', onOutsidePointerDown, true);
+            if (doc !== document) add(doc, 'pointerdown', onOutsidePointerDown, true);
+            // Dismiss on scroll / resize (position is computed once, not tracked).
+            add(doc, 'scroll', hideTooltip, { passive: true });
+            add(window, 'resize', hideTooltip);
+        }
+
+        function removeDismissListeners() {
+            for (const [target, type, handler, opts] of dismissListeners) {
+                target.removeEventListener(type, handler, opts);
+            }
+            dismissListeners = [];
+        }
+
+        function hideTooltip() {
+            tooltipEl.removeAttribute('data-show');
+            removeDismissListeners();
+        }
+
+        // Positions and reveals the tooltip against a viewport-relative rect.
+        // `settings.placement` is 'auto' or a fixed side (top/bottom/left/right).
+        async function showTooltip(rect, content, doc) {
+            contentEl.textContent = content;
+
+            const placement = settings.placement;
+            const virtualRef = { getBoundingClientRect: () => rect };
+            const middleware = [offset(8)];
+            // 'auto' picks the best side; a fixed side flips only when it overflows.
+            middleware.push(placement === 'auto' ? autoPlacement() : flip());
+            middleware.push(shift({ padding: 5 }), arrow({ element: arrowEl }));
+
+            const { x, y, placement: finalPlacement, middlewareData } = await computePosition(virtualRef, tooltipEl, {
+                strategy: 'fixed',
+                placement: placement === 'auto' ? undefined : placement,
+                middleware,
+            });
+
+            Object.assign(tooltipEl.style, { left: `${x}px`, top: `${y}px` });
+
+            const { x: arrowX, y: arrowY } = middlewareData.arrow ?? {};
+            const side = finalPlacement.split('-')[0];
+            const staticSide = { top: 'bottom', right: 'left', bottom: 'top', left: 'right' }[side];
+            Object.assign(arrowEl.style, {
+                left: arrowX != null ? `${arrowX}px` : '',
+                top: arrowY != null ? `${arrowY}px` : '',
+                right: '',
+                bottom: '',
+                [staticSide]: '-4px',
+            });
+
+            tooltipEl.setAttribute('data-show', '');
+            addDismissListeners(doc);
         }
 
         function parseDate(dateStr, format) {
@@ -133,19 +207,7 @@ export default defineContentScript({
                 };
             }
 
-            tooltip.setProps({
-                getReferenceClientRect: () => adjustedRect || rect,
-                content: (notSure ? '≈' : '') + pDate,
-            });
-
-            tooltip.show();
-
-            doc.addEventListener('scroll', () => {
-                tooltip.hide()
-            }, {once: true});
-            window.addEventListener('resize', () => {
-                tooltip.hide()
-            }, {once: true});
+            showTooltip(adjustedRect || rect, (notSure ? '≈' : '') + pDate, doc);
         }
 
         const TIMEOUT = 500;

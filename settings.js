@@ -7,7 +7,7 @@ export const DEFAULTS = {
     fgColor: '#333333',
     fontFamily: 'Vazirmatn, vazirmatn, Vazir, vazir, ShamsVazirmatn, Tahoma, sans-serif',
     fontSize: 14,
-    placement: 'right-end',
+    placement: 'auto',
 
     // Output format
     showWeekday: false,

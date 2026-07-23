@@ -16,7 +16,7 @@
     "wxt": "^0.20.27"
   },
   "dependencies": {
-    "moment-guess": "^1.2.4",
-    "tippy.js": "^6.3.7"
+    "@floating-ui/dom": "^1.8.0",
+    "moment-guess": "^1.2.4"
   }
 }
