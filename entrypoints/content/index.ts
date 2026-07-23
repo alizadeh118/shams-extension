@@ -26,7 +26,6 @@ export default defineContentScript({
             const root = document.documentElement;
             root.style.setProperty('--shams-bg', s.bgColor);
             root.style.setProperty('--shams-fg', s.fgColor);
-            root.style.setProperty('--shams-font', s.fontFamily);
             root.style.setProperty('--shams-font-size', s.fontSize + 'px');
         }
 

@@ -7,10 +7,10 @@ const status = document.getElementById('status');
 const resetBtn = document.getElementById('reset');
 
 // A fixed sample date so the preview is stable and predictable.
-const SAMPLE = new Date(2024, 11, 19); // 2024-12-19
+const SAMPLE = new Date(2026, 0, 8);
 
 // Reads the current form state into a settings object. Starts from DEFAULTS so
-// hardcoded settings without a form control (fontFamily, placement) are kept.
+// hardcoded settings without a form control (placement) are kept.
 function readForm() {
     const s = { ...DEFAULTS };
     for (const key of Object.keys(DEFAULTS)) {
@@ -43,7 +43,6 @@ function writeForm(s) {
 function renderPreview(s) {
     preview.style.backgroundColor = s.bgColor;
     preview.style.color = s.fgColor;
-    preview.style.fontFamily = s.fontFamily;
     preview.style.fontSize = s.fontSize + 'px';
     fontSizeOut.textContent = s.fontSize + 'px';
     preview.textContent = formatPersianDate(SAMPLE, s);

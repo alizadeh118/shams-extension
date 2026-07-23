@@ -5,7 +5,6 @@ export const DEFAULTS = {
     // Appearance
     bgColor: '#ffcc33',
     fgColor: '#333333',
-    fontFamily: 'Vazirmatn, vazirmatn, Vazir, vazir, ShamsVazirmatn, Tahoma, sans-serif',
     fontSize: 14,
     placement: 'auto',
 
