@@ -1,98 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="manifest.open_in_tab" content="true" />
-    <title>Shams — Settings</title>
+    <title>شمس — تنظیمات</title>
     <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
     <main class="page">
         <header class="head">
-            <h1>Shams Settings</h1>
+            <h1>تنظیمات شمس</h1>
             <span id="status" class="status" aria-live="polite"></span>
         </header>
 
         <section class="preview-wrap">
             <div class="preview-surface">
-                <span class="preview-caption">Preview</span>
+                <span class="preview-caption">پیش‌نمایش</span>
                 <div id="preview" class="preview-tooltip">—</div>
             </div>
         </section>
 
         <form id="settings-form">
             <fieldset>
-                <legend>Appearance</legend>
+                <legend>ظاهر</legend>
 
                 <label class="row">
-                    <span>Background color</span>
+                    <span>رنگ پس‌زمینه</span>
                     <input type="color" name="bgColor" />
                 </label>
 
                 <label class="row">
-                    <span>Text color</span>
+                    <span>رنگ متن</span>
                     <input type="color" name="fgColor" />
                 </label>
 
                 <label class="row">
-                    <span>Font</span>
-                    <select name="fontFamily">
-                        <option value="Vazirmatn, vazirmatn, Vazir, vazir, ShamsVazirmatn, Tahoma, sans-serif">Vazirmatn (default)</option>
-                        <option value="Tahoma, sans-serif">Tahoma</option>
-                        <option value="system-ui, sans-serif">System sans-serif</option>
-                        <option value="Georgia, 'Times New Roman', serif">Serif</option>
-                        <option value="monospace">Monospace</option>
-                    </select>
-                </label>
-
-                <label class="row">
-                    <span>Font size</span>
+                    <span>اندازه فونت</span>
                     <span class="range">
                         <input type="range" name="fontSize" min="10" max="24" step="1" />
                         <output id="fontSize-out"></output>
                     </span>
                 </label>
-
-                <label class="row">
-                    <span>Placement</span>
-                    <select name="placement">
-                        <option value="auto">Auto (default)</option>
-                        <option value="top">Top</option>
-                        <option value="bottom">Bottom</option>
-                        <option value="left">Left</option>
-                        <option value="right">Right</option>
-                    </select>
-                </label>
             </fieldset>
 
             <fieldset>
-                <legend>Output format</legend>
+                <legend>قالب خروجی</legend>
 
                 <label class="row">
-                    <span>Show day of week</span>
+                    <span>نمایش روز هفته</span>
                     <input type="checkbox" name="showWeekday" />
                 </label>
 
                 <label class="row">
-                    <span>Month style</span>
+                    <span>سبک ماه</span>
                     <select name="monthStyle">
-                        <option value="numeric">Numeric (۱۴۰۳/۴/۳۱)</option>
-                        <option value="long">Name (۳۱ تیر ۱۴۰۳)</option>
-                    </select>
-                </label>
-
-                <label class="row">
-                    <span>Digits</span>
-                    <select name="digits">
-                        <option value="fa">Persian (۱۲۳)</option>
-                        <option value="latn">Latin (123)</option>
+                        <option value="numeric">عددی (۱۴۰۳/۴/۳۱)</option>
+                        <option value="long">نام ماه (۳۱ تیر ۱۴۰۳)</option>
                     </select>
                 </label>
             </fieldset>
 
             <div class="actions">
-                <button type="button" id="reset">Reset to defaults</button>
+                <button type="button" id="reset">بازنشانی به پیش‌فرض</button>
             </div>
         </form>
     </main>

@@ -39,3 +39,7 @@
     background-color: inherit;
     transform: rotate(45deg);
 }
+
+.shams-content {
+    unicode-bidi: plaintext;
+}

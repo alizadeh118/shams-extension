@@ -40,14 +40,27 @@ export function onSettingsChanged(callback) {
 
 // Formats a Gregorian Date into a Shamsi (Persian) date string using native
 // Intl — no extra dependency. Driven entirely by the user's saved settings.
+//
+// We assemble the parts by hand instead of relying on Intl's full-date pattern:
+// for fa-IR with a long month name that pattern renders as "year month day، weekday"
+// (e.g. "۱۴۰۳ آذر ۲۹، پنجشنبه"), whereas the natural reading order is
+// "weekday day month year" (e.g. "پنجشنبه ۲۹ آذر ۱۴۰۳").
 export function formatPersianDate(date, settings = DEFAULTS) {
-    const options = {
+    const locale = settings.digits === 'latn' ? 'fa-IR-u-nu-latn' : 'fa-IR';
+
+    const parts = new Intl.DateTimeFormat(locale, {
         year: 'numeric',
         month: settings.monthStyle,
         day: 'numeric',
-    };
-    if (settings.showWeekday) options.weekday = 'long';
+    }).formatToParts(date);
+    const val = (type) => parts.find((p) => p.type === type)?.value ?? '';
 
-    const locale = settings.digits === 'latn' ? 'fa-IR-u-nu-latn' : 'fa-IR';
-    return new Intl.DateTimeFormat(locale, options).format(date);
+    const body = settings.monthStyle === 'long'
+        ? `${val('day')} ${val('month')} ${val('year')}` // ۲۹ آذر ۱۴۰۳
+        : `${val('year')}/${val('month')}/${val('day')}`; // ۱۴۰۳/۹/۲۹
+
+    if (!settings.showWeekday) return body;
+
+    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(date);
+    return `${weekday} ${body}`;
 }

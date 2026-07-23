@@ -9,9 +9,10 @@ const resetBtn = document.getElementById('reset');
 // A fixed sample date so the preview is stable and predictable.
 const SAMPLE = new Date(2024, 11, 19); // 2024-12-19
 
-// Reads the current form state into a settings object.
+// Reads the current form state into a settings object. Starts from DEFAULTS so
+// hardcoded settings without a form control (fontFamily, placement) are kept.
 function readForm() {
-    const s = {};
+    const s = { ...DEFAULTS };
     for (const key of Object.keys(DEFAULTS)) {
         const field = form.elements[key];
         if (!field) continue;
@@ -50,7 +51,7 @@ function renderPreview(s) {
 
 let statusTimer;
 function flashSaved() {
-    status.textContent = 'Saved';
+    status.textContent = 'ذخیره شد.';
     clearTimeout(statusTimer);
     statusTimer = setTimeout(() => { status.textContent = ''; }, 1200);
 }
