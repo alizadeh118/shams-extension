@@ -7,18 +7,26 @@ export default defineContentScript({
     matches: ['<all_urls>'],
     runAt: 'document_end',
     main() {
-        // Register the bundled Vazirmatn face against the extension URL. A plain
-        // @font-face in the injected CSS would resolve url() against the page origin
-        // (e.g. https://github.com/fonts/...); runtime.getURL() gives the real path.
-        const api = globalThis.browser ?? globalThis.chrome;
-        const fontUrl = api?.runtime?.getURL('/fonts/Vazirmatn-UI-FD-NL-Regular.woff2');
-        if (fontUrl && globalThis.FontFace && document.fonts) {
-            const font = new FontFace('ShamsVazirmatn', `url("${fontUrl}") format("woff2")`, {
-                weight: '400',
-                style: 'normal',
-                display: 'swap',
-            });
-            font.load().then((loaded) => document.fonts.add(loaded)).catch(() => {});
+        // Register the bundled Vazirmatn face against the extension URL, lazily on the
+        // first tooltip show. A plain @font-face in the injected CSS would resolve url()
+        // against the page origin (e.g. https://github.com/fonts/...); runtime.getURL()
+        // gives the real path. Merely registering the face makes Chrome fetch the woff2
+        // (the empty tooltip already matches the family), so we defer it until a date is
+        // actually selected — pages with no selection make no font request.
+        let fontRegistered = false;
+        function ensureFont() {
+            if (fontRegistered) return;
+            fontRegistered = true;
+            const api = globalThis.browser ?? globalThis.chrome;
+            const fontUrl = api?.runtime?.getURL('/fonts/Vazirmatn-UI-FD-NL-Regular.woff2');
+            if (fontUrl && globalThis.FontFace && document.fonts) {
+                const font = new FontFace('ShamsVazirmatn', `url("${fontUrl}") format("woff2")`, {
+                    weight: '400',
+                    style: 'normal',
+                    display: 'swap',
+                });
+                document.fonts.add(font);
+            }
         }
 
         // Tooltip is a detached element positioned on demand with Floating UI.
@@ -101,6 +109,7 @@ export default defineContentScript({
         // Positions and reveals the tooltip against a viewport-relative rect.
         // `settings.placement` is 'auto' or a fixed side (top/bottom/left/right).
         async function showTooltip(rect, content, doc) {
+            ensureFont();
             contentEl.textContent = content;
 
             const placement = settings.placement;

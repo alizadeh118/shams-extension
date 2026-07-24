@@ -1,8 +1,10 @@
 /*
- * The bundled Vazirmatn @font-face is registered at runtime in index.ts, not here.
- * Content-script CSS is injected as an author stylesheet on the page, so a
- * url('/fonts/...') would resolve against the page origin (e.g. github.com/fonts/...)
- * rather than the extension. runtime.getURL() gives the correct chrome-extension:// URL.
+ * The bundled Vazirmatn @font-face is registered from index.ts via runtime.getURL(), not
+ * here. Content-script CSS is injected as an author stylesheet on the page, so url('/fonts/...')
+ * would resolve against the page origin (github.com/fonts/...). A chrome-extension://__MSG_
+ * @@extension_id__/ url() would be correct at runtime but WXT's Vite build rejects it (it
+ * tries to resolve the URL as a local file). The face is registered lazily on the first
+ * tooltip show, so pages where the user never selects a date make no font request.
  */
 
 .shams-tooltip {
