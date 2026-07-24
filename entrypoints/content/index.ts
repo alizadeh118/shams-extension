@@ -7,6 +7,20 @@ export default defineContentScript({
     matches: ['<all_urls>'],
     runAt: 'document_end',
     main() {
+        // Register the bundled Vazirmatn face against the extension URL. A plain
+        // @font-face in the injected CSS would resolve url() against the page origin
+        // (e.g. https://github.com/fonts/...); runtime.getURL() gives the real path.
+        const api = globalThis.browser ?? globalThis.chrome;
+        const fontUrl = api?.runtime?.getURL('/fonts/Vazirmatn-UI-FD-NL-Regular.woff2');
+        if (fontUrl && globalThis.FontFace && document.fonts) {
+            const font = new FontFace('ShamsVazirmatn', `url("${fontUrl}") format("woff2")`, {
+                weight: '400',
+                style: 'normal',
+                display: 'swap',
+            });
+            font.load().then((loaded) => document.fonts.add(loaded)).catch(() => {});
+        }
+
         // Tooltip is a detached element positioned on demand with Floating UI.
         // Structure: <div.shams-tooltip><span.shams-content/><div.shams-arrow/></div>
         const tooltipEl = document.createElement('div');

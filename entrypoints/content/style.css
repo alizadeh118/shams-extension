@@ -1,10 +1,9 @@
-@font-face {
-    font-family: ShamsVazirmatn;
-    src: url('/fonts/Vazirmatn-UI-FD-NL-Regular.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
+/*
+ * The bundled Vazirmatn @font-face is registered at runtime in index.ts, not here.
+ * Content-script CSS is injected as an author stylesheet on the page, so a
+ * url('/fonts/...') would resolve against the page origin (e.g. github.com/fonts/...)
+ * rather than the extension. runtime.getURL() gives the correct chrome-extension:// URL.
+ */
 
 .shams-tooltip {
     position: fixed;
