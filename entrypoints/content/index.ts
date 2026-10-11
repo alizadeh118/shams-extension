@@ -1,4 +1,5 @@
 import guessFormat from 'moment-guess';
+import { parseDate } from '@/utils/parse-date.js';
 import { computePosition, autoPlacement, flip, shift, offset, arrow } from '@floating-ui/dom';
 import { DEFAULTS, loadSettings, onSettingsChanged, formatPersianDate } from '@/settings.js';
 import './style.css';
@@ -140,44 +141,6 @@ export default defineContentScript({
 
             tooltipEl.setAttribute('data-show', '');
             addDismissListeners(doc);
-        }
-
-        function parseDate(dateStr, format) {
-            const formatParts = format.split(/[^A-Za-z0-9]+/);
-            const dateParts = dateStr.split(/[^A-Za-z0-9]+/);
-
-            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-            const monthsShort = months.map(month => month.slice(0, 3));
-
-            let day, month, year;
-
-            formatParts.forEach((part, index) => {
-                switch (part) {
-                    case 'YYYY':
-                        year = parseInt(dateParts[index], 10);
-                        break;
-                    case 'YY':
-                        year = parseInt('20' + dateParts[index], 10);
-                        break;
-                    case 'MM':
-                        month = parseInt(dateParts[index], 10) - 1;
-                        break;
-                    case 'MMM':
-                        month = monthsShort.indexOf(dateParts[index]);
-                        break;
-                    case 'MMMM':
-                        month = months.indexOf(dateParts[index]);
-                        break;
-                    case 'DD':
-                    case 'D':
-                        day = parseInt(dateParts[index], 10);
-                        break;
-                    default:
-                        return false;
-                }
-            });
-
-            return new Date(year, month, day);
         }
 
         function toPersian(date, format) {

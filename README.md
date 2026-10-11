@@ -42,6 +42,18 @@ pnpm dev:firefox  # Firefox
 
 This project is built with [WXT](https://wxt.dev).
 
+## Tests
+
+Run the tests with Node.js 22 or newer:
+
+```bash
+pnpm test
+```
+
+The suite uses Node's built-in test runner, with no additional dependencies.
+It covers date parsing, ordinal days (`st`, `nd`, `rd`, `th`), and conversion
+from the format returned by `moment-guess` to a Persian date.
+
 ## Contributing
 
 Contributions are welcome! To contribute:
@@ -53,4 +65,3 @@ Contributions are welcome! To contribute:
 ## License
 
 This project is licensed under the MIT License. See the LICENSE file for more details.
-
