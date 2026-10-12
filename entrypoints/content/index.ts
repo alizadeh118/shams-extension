@@ -1,5 +1,4 @@
-import guessFormat from 'moment-guess';
-import { parseDate } from '@/utils/parse-date.js';
+import { parseSelectedDate } from '@/utils/selected-date.js';
 import { computePosition, autoPlacement, flip, shift, offset, arrow } from '@floating-ui/dom';
 import { DEFAULTS, loadSettings, onSettingsChanged, formatPersianDate } from '@/settings.js';
 import './style.css';
@@ -143,35 +142,14 @@ export default defineContentScript({
             addDismissListeners(doc);
         }
 
-        function toPersian(date, format) {
-            const d = parseDate(date, format);
-            devlog('d', d);
-            if (!d || !isFinite(d)) return null;
-            return formatPersianDate(d, settings);
-        }
-
         function addTooltipToSelectedText(doc, iframe) {
+            hideTooltip();
             const selection = doc.getSelection();
             const selectedText = selection.toString().trim();
 
-            // 10 is max length for a date (YYYY/MM/DD)
-            if (selectedText.length === 0) {
-                return;
-            }
-
-            let guessedFormat;
-            try {
-                guessedFormat = guessFormat(selectedText);
-                devlog('guessedFormat', guessedFormat);
-                if (!guessedFormat) return;
-            } catch {
-                return;
-            }
-
-            const isArray = Array.isArray(guessedFormat);
-            const notSure = isArray
-
-            const pDate = toPersian(selectedText, isArray ? guessedFormat[0] : guessedFormat);
+            const parsed = parseSelectedDate(selectedText);
+            if (!parsed) return;
+            const pDate = formatPersianDate(parsed.date, settings);
             devlog('pDate', pDate);
             if (!pDate) return;
 
@@ -192,7 +170,7 @@ export default defineContentScript({
                 };
             }
 
-            showTooltip(adjustedRect || rect, (notSure ? '≈' : '') + pDate, doc);
+            showTooltip(adjustedRect || rect, (parsed.ambiguous ? '≈' : '') + pDate, doc);
         }
 
         const TIMEOUT = 500;

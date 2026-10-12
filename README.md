@@ -33,6 +33,12 @@ https://chromewebstore.google.com/detail/shams/diobklpmaacjjnadnffcmhpmjlaleakk
 
 ## Development
 
+Dates with years below 1700 or Persian month names are ignored to avoid
+converting dates that are already Persian. This is a heuristic: Gregorian
+dates before 1700 are also ignored. Persian and Arabic digits are supported
+and do not, by themselves, determine the calendar. Two-digit years retain
+the existing interpretation as 20xx.
+
 To start development with live reloading:
 
 ```bash

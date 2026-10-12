@@ -34,5 +34,9 @@ export function parseDate(dateStr, format) {
         }
     });
 
+    // Calendar inference is heuristic: reserve years below 1700 for dates
+    // that may already be Persian, rather than converting them again.
+    if (year < 1700) return null;
+
     return new Date(year, month, day);
 }
